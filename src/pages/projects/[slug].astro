@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro'; import {copy,projects} from '../../data';
-export function getStaticPaths(){return projects.map(project=>({params:{slug:project.slug},props:{project}}))}
+export function getStaticPaths(){return projects.filter(project=>!['dogspace','coffee-platform','relayo','vacancy-radar','to-daughter'].includes(project.slug)).map(project=>({params:{slug:project.slug},props:{project}}))}
 const {project}=Astro.props; const c=copy.ru;
 ---
 <BaseLayout title={project.title} description={project.ru} lang="ru" alternate={`/projects/${project.slug}/`}>

@@ -6,7 +6,7 @@ const c = copy.ru;
 <BaseLayout title="Relayo — технический кейс" description="Relayo — централизованный сервис приёма и доставки уведомлений из внешних приложений через API, личный inbox и Web Push." lang="ru" alternate="/projects/relayo/">
   <article class="container case">
     <a class="back" href="/#projects">← {c.home}</a>
-    <header class="hero"><p class="eyebrow">ИНЖЕНЕРНЫЙ КЕЙС · ЛИЧНЫЙ ПРОЕКТ</p><h1>Relayo</h1><p class="lead">Центральный inbox для событий из Bitrix, Laravel, cron, мониторинга и других приложений — без привязки к конкретному мессенджеру.</p><p class="status">MVP реализован · production-эксплуатация не подтверждена</p><p class="stack">Laravel · Vue 3 · MySQL · Redis · REST API · Web Push · PWA</p></header>
+    <header class="hero"><p class="eyebrow">ИНЖЕНЕРНЫЙ КЕЙС · ЛИЧНЫЙ ПРОЕКТ</p><h1>Relayo</h1><p class="lead">Центральный inbox для событий из Bitrix, Laravel, cron, мониторинга и других приложений — без привязки к конкретному мессенджеру.</p><p class="status">В продакшене · продолжается развитие</p><a class="site-link" href="https://relayo.ru/" target="_blank" rel="noopener noreferrer">Открыть relayo.ru ↗</a><p class="stack">Laravel · Vue 3 · MySQL · Redis · REST API · Web Push · PWA</p></header>
 
     <section><h2>Задача</h2><p>У каждого внешнего проекта свой способ сообщить о заказе, ошибке или завершении задачи. Relayo предоставляет общий API и пользовательский inbox, чтобы отправитель не зависел от Telegram или отдельного интерфейса для каждого источника.</p><p>Интеграция отправляет событие в канал пользователя. Relayo проверяет Bearer-токен, сохраняет уведомление и показывает его в веб-приложении; при включённой Push-подписке дополнительно запускается асинхронная попытка уведомить браузер.</p></section>
 
