@@ -1,0 +1,99 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { copy, projects } from '../../../data';
+
+const c = copy.en;
+const project = projects.find((item) => item.slug === 'art-of-projects')!;
+---
+
+<BaseLayout title="Art of Projects — technical case study" description={project.en} lang="en" alternate="/projects/art-of-projects/">
+  <article class="container case">
+    <a class="back" href="/en/#projects">← {c.home}</a>
+    <header class="hero">
+      <p class="eyebrow">ENGINEERING CASE · PERSONAL PROJECT</p>
+      <h1>Art of Projects</h1>
+      <p class="lead">A personal developer workspace for projects, tasks, documentation, ideas, and work context in one application.</p>
+      <p class="status">Core v0.2 modules implemented · not deployed to production</p>
+      <p class="domain">Project domain: <strong>artofprojects.ru</strong></p>
+      <p class="stack">PHP 8.5 · Laravel 13 · Vue 3 · TypeScript · PostgreSQL 18 · Redis · Docker Compose · PWA</p>
+    </header>
+
+    <section>
+      <h2>Problem and product focus</h2>
+      <p>A developer’s work context is often split between task lists, notes, projects, and reminders of where work stopped. Art of Projects brings these materials together around a personal workspace, making it easier to manage a project, keep useful knowledge, and return to the current work context.</p>
+      <p>The product is not intended to replace an IDE or become a universal builder. Its first release focuses on core work entities: projects, tasks, documents, ideas, a journal, and search. Collaboration and GitHub integrations belong to later roadmap stages.</p>
+    </section>
+
+    <section>
+      <h2>Architecture</h2>
+      <p>The repository separates the backend, frontend, and Docker environment. Laravel 13 provides a same-origin REST API, while Vue 3 and TypeScript form a separate SPA. The application is a modular monolith: Projects, Tasks, Documents, Ideas, Journal, and Search have their own boundaries and public contracts. Cross-module requests use those contracts instead of writing directly to another module’s tables.</p>
+      <p>PostgreSQL 18 stores domain data and enforces workspace isolation at the row level. Redis supports background processing for selected events; Nginx and Docker Compose make up the local environment. The PWA shell generates a manifest and service worker that caches static assets, not private API responses.</p>
+      <figure class="diagram">
+        <figcaption>A user request and its data boundaries</figcaption>
+        <p class="diagram-hint">Use the buttons or scroll horizontally to explore the diagram.</p>
+        <div class="diagram-scroll" role="region" tabindex="0" aria-label="Art of Projects architecture diagram">
+          <svg viewBox="0 0 1120 260" role="img" aria-labelledby="art-projects-diagram-title art-projects-diagram-desc" xmlns="http://www.w3.org/2000/svg">
+            <title id="art-projects-diagram-title">From the interface to an isolated workspace</title>
+            <desc id="art-projects-diagram-desc">The Vue PWA sends a same-origin REST request to Laravel. Request context sets the verified user and workspace. The modular monolith accesses PostgreSQL with Row Level Security. Journal and Search events use a transactional outbox and background Redis workers.</desc>
+            <defs><marker id="art-projects-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="none" stroke="currentColor" stroke-width="1.5"/></marker></defs>
+            <g class="node"><rect x="12" y="42" width="185" height="70" rx="9"/><text x="104" y="70" text-anchor="middle" class="title">Vue 3 PWA</text><text x="104" y="93" text-anchor="middle" class="sub">same-origin SPA</text></g>
+            <g class="node"><rect x="242" y="42" width="190" height="70" rx="9"/><text x="337" y="70" text-anchor="middle" class="title">Laravel API</text><text x="337" y="93" text-anchor="middle" class="sub">session + CSRF</text></g>
+            <g class="node"><rect x="477" y="42" width="205" height="70" rx="9"/><text x="579" y="70" text-anchor="middle" class="title">Request context</text><text x="579" y="93" text-anchor="middle" class="sub">actor + workspace</text></g>
+            <g class="node"><rect x="727" y="42" width="185" height="70" rx="9"/><text x="819" y="70" text-anchor="middle" class="title">Domain modules</text><text x="819" y="93" text-anchor="middle" class="sub">public contracts</text></g>
+            <g class="node"><rect x="957" y="42" width="150" height="70" rx="9"/><text x="1032" y="70" text-anchor="middle" class="title">PostgreSQL</text><text x="1032" y="93" text-anchor="middle" class="sub">RLS policies</text></g>
+            <path class="edge" d="M197 77H234" marker-end="url(#art-projects-arrow)"/><path class="edge" d="M432 77H469" marker-end="url(#art-projects-arrow)"/><path class="edge" d="M682 77H719" marker-end="url(#art-projects-arrow)"/><path class="edge" d="M912 77H949" marker-end="url(#art-projects-arrow)"/>
+            <g class="node"><rect x="477" y="158" width="205" height="58" rx="9"/><text x="579" y="183" text-anchor="middle" class="title">Transactional outbox</text><text x="579" y="202" text-anchor="middle" class="sub">journal + search events</text></g>
+            <g class="node"><rect x="727" y="158" width="185" height="58" rx="9"/><text x="819" y="183" text-anchor="middle" class="title">Redis workers</text><text x="819" y="202" text-anchor="middle" class="sub">async projections</text></g>
+            <path class="edge" d="M819 112V150" marker-end="url(#art-projects-arrow)"/><path class="edge" d="M682 187H719" marker-end="url(#art-projects-arrow)"/>
+            <text x="12" y="245" class="note">Regular API operations stay in the request; the outbox serves selected asynchronous flows.</text>
+          </svg>
+        </div>
+      </figure>
+    </section>
+
+    <section>
+      <h2>Personal workspace and tenant isolation</h2>
+      <p>The current model provides a personal workspace for each user; shared workspaces with multiple members are not enabled yet. Isolation does not rely on a UI filter alone: a request is authenticated, the actor comes from the verified session, and the workspace comes from an explicit API route. The server checks membership before applying the context for the duration of a transaction.</p>
+      <p>PostgreSQL Row Level Security adds a separate data boundary. The application’s runtime role does not own the tables and cannot bypass RLS, so database policies also limit the impact of an incorrectly scoped query. The trade-off is that each workspace request needs a clear transaction boundary and careful context management.</p>
+    </section>
+
+    <section>
+      <h2>Work modules and preserving context</h2>
+      <div class="areas">
+        <article><h3>Projects and Tasks</h3><p>Projects are organized with folders, statuses, and ordering. Tasks can be connected to projects and support hierarchies, checklists, and dependencies.</p></article>
+        <article><h3>Documents</h3><p>TipTap JSON is the canonical document format. The editor keeps a local draft and saves with a debounce and resource version; a conflict does not overwrite the local copy.</p></article>
+        <article><h3>Ideas and Journal</h3><p>Ideas can connect to work entities. The journal combines manual entries with an allowlisted set of system events; project work context separately records where the user left off.</p></article>
+        <article><h3>Search</h3><p>Search across supported entities uses PostgreSQL full-text search for Russian and English, with indexes for exact and partial matches.</p></article>
+      </div>
+    </section>
+
+    <section class="deep">
+      <p class="eyebrow">ENGINEERING DEEP DIVE</p>
+      <h2>How workspace context protects every operation</h2>
+      <p>For a workspace API, it is not enough to read a UUID from the URL and add it to an SQL filter. A mistake in one endpoint, background job, or reused database connection could expose another user’s data. The server therefore sets the user and workspace context for the transaction, while the database independently checks access through RLS.</p>
+      <p>Each mutation uses a strong <code>ETag</code> and <code>If-Match</code> to avoid overwriting a newer resource version. An <code>Idempotency-Key</code> links a retry to its original result: an identical retry safely returns the stored response, while reusing the key with a different request is rejected. The result and business change are committed atomically.</p>
+      <p>Cross-module events use a transactional outbox: the event is written with the domain change, then a separate handler delivers it to Search or Journal. An idempotent inbox and a fresh membership check let workers tolerate retries without reaching into another module’s private tables.</p>
+      <p><strong>Trade-off:</strong> strict isolation and replayable mutations require middleware, transactions, versioning, and PostgreSQL-specific tests. This is more involved than ordinary CRUD, but establishes a safer foundation before expanding the product modules.</p>
+    </section>
+
+    <section>
+      <h2>Security and quality</h2>
+      <p>Authentication uses server sessions, CSRF protection, and email verification; TOTP and one-time recovery codes are available. Settings and critical events are audited. Private attachments are scanned before access, and session or API data is not added to the service worker’s offline cache.</p>
+      <p>The automated release gate checks backend and frontend code, static analysis and module boundaries, PostgreSQL tenant isolation, browser scenarios, HTTP smoke flows, and restoration of a backup into a test database. Project documentation records a successful run; passing the gate does not authorize a production release.</p>
+    </section>
+
+    <section>
+      <h2>Current state and next steps</h2>
+      <div class="status-grid">
+        <article><h3>Implemented locally</h3><ul><li>Foundation: registration, login, account recovery, two-factor protection, and a personal workspace.</li><li>The core v0.2 set: projects, tasks, documents, ideas, journal, and search.</li><li>Tenant context, PostgreSQL RLS, concurrency preconditions, and integration checks.</li><li>PWA shell and static asset caching without private API data.</li></ul></article>
+        <article><h3>Before production</h3><ul><li>Select infrastructure and complete TLS, secrets, and monitoring setup.</li><li>Configure encrypted off-site backups for the database and private attachments, then verify restoration.</li><li>Review the interface manually and test PWA installation on real mobile devices.</li><li>Obtain separate owner approval for release.</li></ul></article>
+      </div>
+      <p>The domain <strong>artofprojects.ru</strong> is reserved, but the project has not been deployed to production. Shared workspaces and GitHub integration belong to future roadmap stages.</p>
+      <p class="note">The repository is private. This case describes product and engineering decisions without publishing source code, configuration, or internal data.</p>
+    </section>
+  </article>
+</BaseLayout>
+
+<style>
+  .case{max-width:820px;padding-block:44px 96px}.back{color:var(--accent);text-decoration:none}.hero{padding:52px 0 40px;border-bottom:1px solid var(--border)}.eyebrow{font-size:12px;letter-spacing:.09em;color:var(--muted)}h1{font-size:clamp(2.6rem,7vw,4.5rem);line-height:1.05;letter-spacing:-.04em;margin:18px 0}.lead{font-size:clamp(1.2rem,2.3vw,1.45rem);line-height:1.5;color:var(--text);max-width:740px}.status,.domain,.stack{color:var(--muted)}.status{margin-top:24px}.domain{margin-block:8px}.stack{font-size:14px;border-top:1px solid var(--border);padding-top:18px;margin-top:22px}.case section{padding-top:52px}.case h2{font-size:clamp(1.65rem,3vw,2.15rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 20px}.case section p,.case li{line-height:1.75}.case section p{color:var(--muted)}.case h3{font-size:18px;line-height:1.35;margin:0 0 8px}.diagram{border:1px solid var(--border);border-radius:12px;margin:28px 0;padding:18px;background:var(--bg)}.diagram figcaption{font-weight:600;margin-bottom:12px}.diagram svg{display:block;width:1120px;max-width:none;height:auto;color:var(--accent)}.diagram .node rect{fill:var(--surface);stroke:var(--border);stroke-width:1.5}.diagram .title{fill:var(--text);font:600 14px system-ui,sans-serif}.diagram .sub,.diagram .note{fill:var(--muted);font:11px system-ui,sans-serif}.diagram .edge{stroke:var(--accent);stroke-width:1.6;fill:none}.areas,.status-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px}.areas article,.status-grid article{padding:20px;border:1px solid var(--border);border-radius:10px;background:var(--surface)}.areas p{font-size:15px;margin:0;color:var(--muted)}.deep{padding:26px!important;border:1px solid var(--border);border-radius:14px;background:var(--surface);margin-top:54px}.deep .eyebrow{margin-top:0}.deep p{margin-block:16px}.status-grid ul{padding-left:20px;margin:0;color:var(--muted)}.status-grid li{margin:8px 0}.note{border-top:1px solid var(--border);padding-top:20px;margin-top:30px}.case strong{color:var(--text)}@media(max-width:620px){.case{padding-block:28px 64px}.hero{padding-top:38px}.case section{padding-top:40px}.areas,.status-grid{grid-template-columns:1fr}.deep{padding:18px!important;margin-top:42px}.diagram{padding:14px}}
+</style>

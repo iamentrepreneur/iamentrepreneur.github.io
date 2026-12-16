@@ -1,0 +1,99 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { copy, projects } from '../../data';
+
+const c = copy.ru;
+const project = projects.find((item) => item.slug === 'art-of-projects')!;
+---
+
+<BaseLayout title="Art of Projects — технический кейс" description={project.ru} lang="ru" alternate="/projects/art-of-projects/">
+  <article class="container case">
+    <a class="back" href="/#projects">← {c.home}</a>
+    <header class="hero">
+      <p class="eyebrow">ИНЖЕНЕРНЫЙ КЕЙС · ЛИЧНЫЙ ПРОЕКТ</p>
+      <h1>Art of Projects</h1>
+      <p class="lead">Персональное рабочее пространство разработчика: проекты, задачи, документация, идеи и контекст работы — в одном приложении.</p>
+      <p class="status">Основные модули v0.2 реализованы · production-развёртывания пока нет</p>
+      <p class="domain">Домен проекта: <strong>artofprojects.ru</strong></p>
+      <p class="stack">PHP 8.5 · Laravel 13 · Vue 3 · TypeScript · PostgreSQL 18 · Redis · Docker Compose · PWA</p>
+    </header>
+
+    <section>
+      <h2>Задача и продуктовый фокус</h2>
+      <p>Рабочий контекст разработчика часто распадается между списками задач, заметками, проектами и записями о том, на чём остановилась работа. Art of Projects собирает эти материалы вокруг персонального рабочего пространства, чтобы можно было вести проект, сохранять знания и быстро возвращаться к текущему контексту.</p>
+      <p>Это не попытка заменить IDE или построить универсальный конструктор. Первая версия сосредоточена на базовых рабочих сущностях: проектах, задачах, документах, идеях, журнале и поиске. Совместная работа и GitHub-интеграции относятся к дальнейшим этапам.</p>
+    </section>
+
+    <section>
+      <h2>Архитектура</h2>
+      <p>Репозиторий разделяет backend, frontend и Docker-окружение. Laravel 13 предоставляет same-origin REST API, Vue 3 и TypeScript — отдельное SPA. Приложение построено как модульный монолит: у Projects, Tasks, Documents, Ideas, Journal и Search есть собственные границы и публичные контракты. Межмодульные запросы проходят через эти контракты, а не через прямые записи в чужие таблицы.</p>
+      <p>PostgreSQL 18 хранит доменные данные и обеспечивает изоляцию workspace на уровне строк. Redis используется для фоновой обработки отдельных событий; Nginx и Docker Compose формируют локальную среду. PWA-оболочка собирает manifest и service worker, который кэширует статические ресурсы, но не приватные API-ответы.</p>
+      <figure class="diagram">
+        <figcaption>Запрос пользователя и границы данных</figcaption>
+        <p class="diagram-hint">Используйте кнопки или прокрутите схему по горизонтали.</p>
+        <div class="diagram-scroll" role="region" tabindex="0" aria-label="Схема архитектуры Art of Projects">
+          <svg viewBox="0 0 1120 260" role="img" aria-labelledby="art-projects-diagram-title art-projects-diagram-desc" xmlns="http://www.w3.org/2000/svg">
+            <title id="art-projects-diagram-title">От интерфейса к изолированному workspace</title>
+            <desc id="art-projects-diagram-desc">Vue PWA отправляет same-origin REST запрос в Laravel. Request context устанавливает проверенные user и workspace. Модульный монолит обращается к PostgreSQL с Row Level Security. События журнала и поиска передаются через transactional outbox к фоновым обработчикам Redis.</desc>
+            <defs><marker id="art-projects-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="none" stroke="currentColor" stroke-width="1.5"/></marker></defs>
+            <g class="node"><rect x="12" y="42" width="185" height="70" rx="9"/><text x="104" y="70" text-anchor="middle" class="title">Vue 3 PWA</text><text x="104" y="93" text-anchor="middle" class="sub">same-origin SPA</text></g>
+            <g class="node"><rect x="242" y="42" width="190" height="70" rx="9"/><text x="337" y="70" text-anchor="middle" class="title">Laravel API</text><text x="337" y="93" text-anchor="middle" class="sub">session + CSRF</text></g>
+            <g class="node"><rect x="477" y="42" width="205" height="70" rx="9"/><text x="579" y="70" text-anchor="middle" class="title">Request context</text><text x="579" y="93" text-anchor="middle" class="sub">actor + workspace</text></g>
+            <g class="node"><rect x="727" y="42" width="185" height="70" rx="9"/><text x="819" y="70" text-anchor="middle" class="title">Domain modules</text><text x="819" y="93" text-anchor="middle" class="sub">public contracts</text></g>
+            <g class="node"><rect x="957" y="42" width="150" height="70" rx="9"/><text x="1032" y="70" text-anchor="middle" class="title">PostgreSQL</text><text x="1032" y="93" text-anchor="middle" class="sub">RLS policies</text></g>
+            <path class="edge" d="M197 77H234" marker-end="url(#art-projects-arrow)"/><path class="edge" d="M432 77H469" marker-end="url(#art-projects-arrow)"/><path class="edge" d="M682 77H719" marker-end="url(#art-projects-arrow)"/><path class="edge" d="M912 77H949" marker-end="url(#art-projects-arrow)"/>
+            <g class="node"><rect x="477" y="158" width="205" height="58" rx="9"/><text x="579" y="183" text-anchor="middle" class="title">Transactional outbox</text><text x="579" y="202" text-anchor="middle" class="sub">journal + search events</text></g>
+            <g class="node"><rect x="727" y="158" width="185" height="58" rx="9"/><text x="819" y="183" text-anchor="middle" class="title">Redis workers</text><text x="819" y="202" text-anchor="middle" class="sub">async projections</text></g>
+            <path class="edge" d="M819 112V150" marker-end="url(#art-projects-arrow)"/><path class="edge" d="M682 187H719" marker-end="url(#art-projects-arrow)"/>
+            <text x="12" y="245" class="note">Обычные API-операции остаются в запросе; outbox обслуживает отдельные асинхронные потоки.</text>
+          </svg>
+        </div>
+      </figure>
+    </section>
+
+    <section>
+      <h2>Личное пространство и tenant isolation</h2>
+      <p>Текущая модель предусматривает персональный workspace для пользователя; общие пространства с несколькими участниками ещё не включены. Изоляция не полагается только на фильтр в интерфейсе: запрос проходит аутентификацию, получает actor из проверенной сессии, а workspace — из явного API-маршрута. Membership проверяется сервером, после чего контекст действует в пределах транзакции.</p>
+      <p>В PostgreSQL включён Row Level Security. Runtime-роль приложения не владеет таблицами и не обходит RLS, поэтому ошибки в прикладном запросе дополнительно ограничены политиками базы. Цена такого подхода — обязательная граница транзакции и аккуратное управление контекстом каждого workspace-запроса.</p>
+    </section>
+
+    <section>
+      <h2>Рабочие модули и сохранение контекста</h2>
+      <div class="areas">
+        <article><h3>Projects и Tasks</h3><p>Проекты организуются по папкам, статусам и порядку; задачи связываются с проектами, поддерживают иерархию, чек-листы и зависимости.</p></article>
+        <article><h3>Documents</h3><p>TipTap JSON — канонический формат документа. Редактор хранит локальный черновик, сохраняет изменения с debounce и версией ресурса, а конфликт не затирает локальную копию.</p></article>
+        <article><h3>Ideas и Journal</h3><p>Идеи можно связывать с рабочими сущностями. Журнал объединяет ручные записи с ограниченным набором системных событий; отдельно хранится контекст, на котором пользователь остановился в проекте.</p></article>
+        <article><h3>Search</h3><p>Поиск по разрешённым сущностям использует PostgreSQL full-text на русском и английском языках, а также индексы для точных и частичных совпадений.</p></article>
+      </div>
+    </section>
+
+    <section class="deep">
+      <p class="eyebrow">ИНЖЕНЕРНЫЙ РАЗБОР</p>
+      <h2>Как workspace-контекст защищает каждую операцию</h2>
+      <p>Для workspace API недостаточно получить UUID из URL и добавить его в SQL-фильтр. Ошибка в одном endpoint, фоновой задаче или повторно использованном соединении может открыть данные другого пользователя. Поэтому контекст пользователя и workspace задаётся сервером на время транзакции, а база независимо проверяет доступ через RLS.</p>
+      <p>Каждая изменяющая операция использует сильный <code>ETag</code> и <code>If-Match</code>, чтобы не перезаписать более свежую версию ресурса. <code>Idempotency-Key</code> связывает повтор запроса с исходным результатом: одинаковый повтор безопасно возвращает сохранённый ответ, а повтор ключа с другим содержимым отклоняется. Результат и бизнес-изменение фиксируются атомарно.</p>
+      <p>Для событий между модулями используется transactional outbox: событие записывается вместе с изменением, а отдельный обработчик доставляет его в Search или Journal. Идемпотентный inbox и повторная проверка membership позволяют переживать повторы обработки без прямого доступа worker к чужим внутренним таблицам.</p>
+      <p><strong>Компромисс:</strong> строгая изоляция и воспроизводимые повторы требуют middleware, транзакций, версионирования и отдельных тестов на PostgreSQL. Это усложняет инфраструктурный каркас по сравнению с обычным CRUD, но задаёт безопасную основу до расширения продуктовых модулей.</p>
+    </section>
+
+    <section>
+      <h2>Безопасность и качество</h2>
+      <p>Аутентификация использует серверные сессии, CSRF-защиту и email verification; доступны TOTP и одноразовые recovery-коды. Настройки и критические события аудируются. Приватные вложения проходят проверку перед доступом, а данные сессий и API не попадают в offline-кэш service worker.</p>
+      <p>Автоматический release gate проверяет backend и frontend, статический анализ и архитектурные границы, PostgreSQL tenant isolation, браузерные сценарии, HTTP smoke и восстановление резервной копии в тестовую базу. В документации проекта зафиксировано успешное прохождение этого gate; оно не является разрешением на production-релиз.</p>
+    </section>
+
+    <section>
+      <h2>Состояние и дальнейшие шаги</h2>
+      <div class="status-grid">
+        <article><h3>Реализовано в локальной версии</h3><ul><li>Foundation: регистрация, вход, восстановление доступа, двухфакторная защита и персональный workspace.</li><li>Основной набор v0.2: проекты, задачи, документы, идеи, журнал и поиск.</li><li>Tenant-контекст, PostgreSQL RLS, конкурентные условия изменения и интеграционные проверки.</li><li>PWA-оболочка и кеширование статических ресурсов без приватных API-данных.</li></ul></article>
+        <article><h3>До production</h3><ul><li>Выбрать инфраструктуру и завершить TLS, секреты и мониторинг.</li><li>Настроить зашифрованные внешние копии базы и приватных вложений, затем проверить восстановление.</li><li>Провести ручную проверку интерфейса и PWA на реальных мобильных устройствах.</li><li>Получить отдельное подтверждение владельца перед релизом.</li></ul></article>
+      </div>
+      <p>Домен <strong>artofprojects.ru</strong> подготовлен, но проект пока не развёрнут в production. Совместные workspace и интеграция с GitHub относятся к будущим этапам roadmap.</p>
+      <p class="note">Репозиторий приватный. В кейсе описаны продуктовые и инженерные решения без публикации исходного кода, конфигурации и внутренних данных.</p>
+    </section>
+  </article>
+</BaseLayout>
+
+<style>
+  .case{max-width:820px;padding-block:44px 96px}.back{color:var(--accent);text-decoration:none}.hero{padding:52px 0 40px;border-bottom:1px solid var(--border)}.eyebrow{font-size:12px;letter-spacing:.09em;color:var(--muted)}h1{font-size:clamp(2.6rem,7vw,4.5rem);line-height:1.05;letter-spacing:-.04em;margin:18px 0}.lead{font-size:clamp(1.2rem,2.3vw,1.45rem);line-height:1.5;color:var(--text);max-width:740px}.status,.domain,.stack{color:var(--muted)}.status{margin-top:24px}.domain{margin-block:8px}.stack{font-size:14px;border-top:1px solid var(--border);padding-top:18px;margin-top:22px}.case section{padding-top:52px}.case h2{font-size:clamp(1.65rem,3vw,2.15rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 20px}.case section p,.case li{line-height:1.75}.case section p{color:var(--muted)}.case h3{font-size:18px;line-height:1.35;margin:0 0 8px}.diagram{border:1px solid var(--border);border-radius:12px;margin:28px 0;padding:18px;background:var(--bg)}.diagram figcaption{font-weight:600;margin-bottom:12px}.diagram svg{display:block;width:1120px;max-width:none;height:auto;color:var(--accent)}.diagram .node rect{fill:var(--surface);stroke:var(--border);stroke-width:1.5}.diagram .title{fill:var(--text);font:600 14px system-ui,sans-serif}.diagram .sub,.diagram .note{fill:var(--muted);font:11px system-ui,sans-serif}.diagram .edge{stroke:var(--accent);stroke-width:1.6;fill:none}.areas,.status-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px}.areas article,.status-grid article{padding:20px;border:1px solid var(--border);border-radius:10px;background:var(--surface)}.areas p{font-size:15px;margin:0;color:var(--muted)}.deep{padding:26px!important;border:1px solid var(--border);border-radius:14px;background:var(--surface);margin-top:54px}.deep .eyebrow{margin-top:0}.deep p{margin-block:16px}.status-grid ul{padding-left:20px;margin:0;color:var(--muted)}.status-grid li{margin:8px 0}.note{border-top:1px solid var(--border);padding-top:20px;margin-top:30px}.case strong{color:var(--text)}@media(max-width:620px){.case{padding-block:28px 64px}.hero{padding-top:38px}.case section{padding-top:40px}.areas,.status-grid{grid-template-columns:1fr}.deep{padding:18px!important;margin-top:42px}.diagram{padding:14px}}
+</style>

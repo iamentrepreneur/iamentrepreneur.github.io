@@ -9,7 +9,7 @@
 
 ## URL
 - `/` — русская главная (без редиректа и без дублирующего `/ru/`).
-- `/projects/dogspace/`, `/projects/coffee-platform/`, `/projects/relayo/`, `/projects/vacancy-radar/`, `/projects/bitrix-partner-crm/` — русские кейсы.
+- `/projects/dogspace/`, `/projects/coffee-platform/`, `/projects/relayo/`, `/projects/vacancy-radar/`, `/projects/to-daughter/`, `/projects/art-of-projects/` — русские подробные кейсы; остальные дополнительные проекты используют общий шаблон.
 - `/about/` — о разработчике.
 - `/en/`, `/en/projects/<slug>/`, `/en/about/` — английские аналоги.
 - Для GitHub Pages user-site `base: '/'`, `site: 'https://iamentrepreneur.github.io'`.
