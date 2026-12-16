@@ -25,7 +25,7 @@
 3. **Relayo** — инфраструктурный сервис уведомлений; Laravel, Vue, MySQL, Redis, REST API. Акцент: API, каналы, аутентификация, жизненный цикл уведомлений. Production: https://relayo.ru/; продолжается развитие.
 
 ### Additional
-4. **HH Radar** — сбор и обработка вакансий, очереди и персональные статусы; Laravel, PostgreSQL, Redis.
+4. **Vacaro (Vacancy Radar)** — сбор и обработка вакансий из HeadHunter и Getmatch, очереди и персональные статусы; Laravel, PostgreSQL, Redis. Production: https://vacaro.ru/; продолжается развитие.
 5. **Bitrix Partner CRM** — интеграционный модуль синхронизации заказов; Bitrix D7, очереди, вебхуки, HMAC, защита от повторной обработки.
 6. **To daughter** — семейное приложение на Laravel и Vue для списков желаний, семейных ролей и приглашений. Production: https://to-daughter.ru/; продолжается развитие.
 7. **Akoshko (Beauty Services)** — PWA-сервис онлайн-записи к бьюти-мастерам; Laravel, Inertia, Vue, PostgreSQL. MVP в разработке; деплой планируется на akoshko.ru.
