@@ -40,6 +40,40 @@ const alternateUrl = isEn ? alternate : `/en${alternate === '/' ? '/' : alternat
       systemTheme.addEventListener('change',e=>{let saved;try{saved=localStorage.getItem('theme')}catch(_){}if(saved!=='dark'&&saved!=='light'){document.documentElement.dataset.theme=e.matches?'dark':'light';sync()}});
       b.addEventListener('click',()=>{const d=document.documentElement.dataset.theme!=='dark';document.documentElement.dataset.theme=d?'dark':'light';try{localStorage.setItem('theme',d?'dark':'light')}catch(e){}sync()});
     </script>
+    <script is:inline>
+      const english=document.documentElement.lang==='en';
+      const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+      document.querySelectorAll('.diagram-scroll,.flow-scroll').forEach(area=>{
+        const controls=document.createElement('div');
+        controls.className='diagram-controls';
+        controls.setAttribute('role','group');
+        controls.setAttribute('aria-label',english?'Diagram controls':'Управление схемой');
+        const previous=document.createElement('button');
+        previous.type='button';
+        previous.className='diagram-control';
+        previous.textContent=english?'← Previous':'← Назад';
+        previous.setAttribute('aria-label',english?'Scroll diagram left':'Прокрутить схему влево');
+        const next=document.createElement('button');
+        next.type='button';
+        next.className='diagram-control';
+        next.textContent=english?'Next →':'Вперёд →';
+        next.setAttribute('aria-label',english?'Scroll diagram right':'Прокрутить схему вправо');
+        controls.append(previous,next);
+        area.before(controls);
+        const step=()=>Math.max(240,area.clientWidth*.8);
+        previous.addEventListener('click',()=>area.scrollBy({left:-step(),behavior:reducedMotion?'auto':'smooth'}));
+        next.addEventListener('click',()=>area.scrollBy({left:step(),behavior:reducedMotion?'auto':'smooth'}));
+        const update=()=>{
+          const max=area.scrollWidth-area.clientWidth;
+          controls.hidden=max<=1;
+          previous.disabled=area.scrollLeft<=1;
+          next.disabled=area.scrollLeft>=max-1;
+        };
+        area.addEventListener('scroll',update,{passive:true});
+        new ResizeObserver(update).observe(area);
+        update();
+      });
+    </script>
   </body>
 </html>
 <style>
